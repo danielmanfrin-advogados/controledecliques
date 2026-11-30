@@ -1583,6 +1583,17 @@ export default function App() {
                     hasVisitorTypeCol={Boolean(effectiveMapping.visitorTypeCol)}
                   />
 
+                  <ClickLogTable
+                    spreadsheetTitle={dataset.spreadsheetTitle}
+                    sheetTitle={dataset.sheetTitle}
+                    events={scopedEvents}
+                    siteColorIndexMap={siteColorIndexMap}
+                    onInspectRow={setInspectedRow}
+                    hasVisitorTypeCol={Boolean(effectiveMapping.visitorTypeCol)}
+                    onOpenMapping={() => setShowMappingModal(true)}
+                    onOpenRealPeople={() => setShowRealPeopleModal(true)}
+                  />
+
                   <HourlyAndTimelineSection
                     hourlyBuckets={hourlyBuckets}
                     timelineBuckets={timelineBuckets}
