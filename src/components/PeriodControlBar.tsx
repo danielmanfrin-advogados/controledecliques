@@ -58,6 +58,12 @@ export const PeriodControlBar: React.FC<PeriodControlBarProps> = ({
   };
 
   const bounds = getPeriodBounds(period, referenceDate);
+  const now = new Date();
+  const isShowingToday =
+    period === 'day' &&
+    referenceDate.getFullYear() === now.getFullYear() &&
+    referenceDate.getMonth() === now.getMonth() &&
+    referenceDate.getDate() === now.getDate();
   const hasSubFilters =
     Boolean(selectedSite) || Boolean(selectedPage) || selectedHour !== null;
 
@@ -117,13 +123,15 @@ export const PeriodControlBar: React.FC<PeriodControlBarProps> = ({
             >
               <ChevronRight className="w-4 h-4" />
             </button>
-            <button
-              type="button"
-              onClick={() => onChangeReferenceDate(new Date())}
-              className="px-2.5 py-1 text-xs font-bold text-[#E36A42] hover:bg-[#FDECE4] rounded-xl cursor-pointer whitespace-nowrap transition-colors"
-            >
-              Hoje
-            </button>
+            {isShowingToday && (
+              <button
+                type="button"
+                onClick={() => onChangeReferenceDate(new Date())}
+                className="px-2.5 py-1 text-xs font-bold text-[#E36A42] hover:bg-[#FDECE4] rounded-xl cursor-pointer whitespace-nowrap transition-colors"
+              >
+                Hoje
+              </button>
+            )}
           </div>
         )}
 
