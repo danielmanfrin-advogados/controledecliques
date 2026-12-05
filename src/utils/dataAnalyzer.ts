@@ -804,6 +804,44 @@ export function inferClickColumnMapping(
   );
   if (siteCol) used.add(siteCol);
 
+  // 1b. Button & Position (detect before pageCol so "Botão da página" / "Posição na página" aren't matched as pageCol)
+  let buttonCol = findByKeywords(
+    [
+      'botao',
+      'button',
+      'texto_botao',
+      'nome_botao',
+      'label_botao',
+      'elemento_clicado',
+      'elemento',
+    ],
+    used
+  );
+  if (!buttonCol) {
+    buttonCol = findByWordToken(['botao', 'button', 'btn', 'cta'], used);
+  }
+  if (buttonCol) used.add(buttonCol);
+
+  let positionCol = findByKeywords(
+    [
+      'posicao',
+      'position',
+      'posicionamento',
+      'local_clique',
+      'onde_clicou',
+      'secao_pagina',
+      'area_pagina',
+    ],
+    used
+  );
+  if (!positionCol) {
+    positionCol = findByWordToken(
+      ['posicao', 'position', 'pos', 'slot', 'secao', 'bloco', 'area'],
+      used
+    );
+  }
+  if (positionCol) used.add(positionCol);
+
   // 2. Page
   let pageCol = findByKeywords(
     [
@@ -818,9 +856,6 @@ export function inferClickColumnMapping(
       'slug',
       'titulo',
       'title',
-      'secao',
-      'botao',
-      'elemento',
       'evento',
     ],
     used
@@ -1068,6 +1103,8 @@ export function inferClickColumnMapping(
   return {
     siteCol,
     pageCol,
+    buttonCol,
+    positionCol,
     dateCol,
     timeCol,
     clicksCol,
@@ -1182,6 +1219,8 @@ export function buildClickEvents(
     const userName = cleanOptionalCell(mapping.nameCol);
     const city = cleanOptionalCell(mapping.cityCol);
     const device = cleanOptionalCell(mapping.deviceCol);
+    const button = cleanOptionalCell(mapping.buttonCol);
+    const position = cleanOptionalCell(mapping.positionCol);
     const userId = cleanOptionalCell(mapping.userCol) ?? userName;
     const visitorTypeLabel = cleanOptionalCell(mapping.visitorTypeCol);
     const visitorType = classifyVisitorValue(
@@ -1228,6 +1267,8 @@ export function buildClickEvents(
       rowIndex: row.rowIndex,
       site,
       page,
+      button,
+      position,
       isoDate,
       dateFormatted,
       timeFormatted,
@@ -1355,7 +1396,7 @@ export function filterClickEvents(
 
     if (searchLower) {
       const hay =
-        `${ev.site} ${ev.page} ${ev.dateFormatted} ${ev.timeFormatted} ${ev.userName ?? ''} ${ev.userId ?? ''} ${ev.city ?? ''} ${ev.device ?? ''} ${ev.visitorTypeLabel ?? ''}`.toLowerCase();
+        `${ev.site} ${ev.page} ${ev.button ?? ''} ${ev.position ?? ''} ${ev.dateFormatted} ${ev.timeFormatted} ${ev.userName ?? ''} ${ev.userId ?? ''} ${ev.city ?? ''} ${ev.device ?? ''} ${ev.visitorTypeLabel ?? ''}`.toLowerCase();
       if (!hay.includes(searchLower)) return false;
     }
 
@@ -2116,6 +2157,8 @@ export function exportClickEventsCsv(
   const includeUser = events.some((ev) => Boolean(ev.userName || ev.userId));
   const includeCity = events.some((ev) => Boolean(ev.city));
   const includeDevice = events.some((ev) => Boolean(ev.device));
+  const includeButton = events.some((ev) => Boolean(ev.button));
+  const includePosition = events.some((ev) => Boolean(ev.position));
   const includeVisitorType = events.some(
     (ev) => ev.visitorType !== 'unknown' || Boolean(ev.visitorTypeLabel)
   );
@@ -2129,6 +2172,8 @@ export function exportClickEventsCsv(
     ...(includeVisitorType ? ['Pessoa / Robô'] : []),
     'Site',
     'Página Clicada',
+    ...(includeButton ? ['Botão'] : []),
+    ...(includePosition ? ['Posição'] : []),
     'Cliques',
   ];
   const lines = events.map((ev) =>
@@ -2150,6 +2195,8 @@ export function exportClickEventsCsv(
         : []),
       ev.site,
       ev.page,
+      ...(includeButton ? [ev.button ?? ''] : []),
+      ...(includePosition ? [ev.position ?? ''] : []),
       String(ev.clicks),
     ]
       .map(escapeCell)

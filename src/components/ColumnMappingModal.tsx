@@ -121,6 +121,51 @@ export const ColumnMappingModal: React.FC<ColumnMappingModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-bold text-[#4A3B31] mb-1.5">
+                Coluna de Botão (opcional)
+              </label>
+              <select
+                value={draft.buttonCol ?? ''}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, buttonCol: e.target.value || null }))
+                }
+                className="w-full px-3.5 py-2.5 rounded-2xl clay-input border border-[#EADFD1] text-[#2C221E] focus:outline-none focus:ring-2 focus:ring-[#E36A42]"
+              >
+                <option value="">Não mapeada</option>
+                {columns.map((c) => (
+                  <option key={c.key} value={c.key}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-bold text-[#4A3B31] mb-1.5">
+                Coluna de Posição (opcional)
+              </label>
+              <select
+                value={draft.positionCol ?? ''}
+                onChange={(e) =>
+                  setDraft((d) => ({
+                    ...d,
+                    positionCol: e.target.value || null,
+                  }))
+                }
+                className="w-full px-3.5 py-2.5 rounded-2xl clay-input border border-[#EADFD1] text-[#2C221E] focus:outline-none focus:ring-2 focus:ring-[#E36A42]"
+              >
+                <option value="">Não mapeada</option>
+                {columns.map((c) => (
+                  <option key={c.key} value={c.key}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-bold text-[#4A3B31] mb-1.5">
                 Coluna de Data
               </label>
               <select

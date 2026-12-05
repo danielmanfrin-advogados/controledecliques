@@ -623,6 +623,8 @@ export default function App() {
       return {
         siteCol: null,
         pageCol: null,
+        buttonCol: null,
+        positionCol: null,
         dateCol: null,
         timeCol: null,
         clicksCol: null,
@@ -638,6 +640,14 @@ export default function App() {
     if (!customMapping) return inferred;
     return {
       ...customMapping,
+      buttonCol:
+        'buttonCol' in customMapping
+          ? customMapping.buttonCol ?? null
+          : inferred.buttonCol ?? null,
+      positionCol:
+        'positionCol' in customMapping
+          ? customMapping.positionCol ?? null
+          : inferred.positionCol ?? null,
       userCol:
         'userCol' in customMapping ? customMapping.userCol ?? null : inferred.userCol ?? null,
       newUserCol:
@@ -1590,6 +1600,8 @@ export default function App() {
                     siteColorIndexMap={siteColorIndexMap}
                     onInspectRow={setInspectedRow}
                     hasVisitorTypeCol={Boolean(effectiveMapping.visitorTypeCol)}
+                    hasButtonCol={Boolean(effectiveMapping.buttonCol)}
+                    hasPositionCol={Boolean(effectiveMapping.positionCol)}
                     onOpenMapping={() => setShowMappingModal(true)}
                     onOpenRealPeople={() => setShowRealPeopleModal(true)}
                   />
@@ -1795,6 +1807,8 @@ export default function App() {
                     siteColorIndexMap={siteColorIndexMap}
                     onInspectRow={setInspectedRow}
                     hasVisitorTypeCol={Boolean(effectiveMapping.visitorTypeCol)}
+                    hasButtonCol={Boolean(effectiveMapping.buttonCol)}
+                    hasPositionCol={Boolean(effectiveMapping.positionCol)}
                     onOpenMapping={() => setShowMappingModal(true)}
                     onOpenRealPeople={() => setShowRealPeopleModal(true)}
                   />
@@ -1809,6 +1823,8 @@ export default function App() {
                   siteColorIndexMap={siteColorIndexMap}
                   onInspectRow={setInspectedRow}
                   hasVisitorTypeCol={Boolean(effectiveMapping.visitorTypeCol)}
+                  hasButtonCol={Boolean(effectiveMapping.buttonCol)}
+                  hasPositionCol={Boolean(effectiveMapping.positionCol)}
                   onOpenMapping={() => setShowMappingModal(true)}
                   onOpenRealPeople={() => setShowRealPeopleModal(true)}
                 />

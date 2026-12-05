@@ -20,6 +20,8 @@ interface ClickLogTableProps {
   siteColorIndexMap: Map<string, number>;
   onInspectRow: (row: ParsedRow) => void;
   hasVisitorTypeCol?: boolean;
+  hasButtonCol?: boolean;
+  hasPositionCol?: boolean;
   onOpenMapping?: () => void;
   onOpenRealPeople?: () => void;
 }
@@ -33,6 +35,8 @@ type SortField =
   | 'visitorType'
   | 'site'
   | 'page'
+  | 'button'
+  | 'position'
   | 'clicks';
 type SortDir = 'asc' | 'desc';
 type TrafficFilter = 'all' | 'human' | 'bot';
@@ -44,6 +48,8 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
   siteColorIndexMap,
   onInspectRow,
   hasVisitorTypeCol = false,
+  hasButtonCol = false,
+  hasPositionCol = false,
   onOpenMapping,
   onOpenRealPeople,
 }) => {
@@ -69,6 +75,8 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
     hasName,
     hasCity,
     hasDevice,
+    hasButton,
+    hasPosition,
     hasVisitorType,
     totalClicks,
     humanClicks,
@@ -80,6 +88,8 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
     let nameFound = false;
     let cityFound = false;
     let deviceFound = false;
+    let buttonFound = hasButtonCol;
+    let positionFound = hasPositionCol;
     let visitorTypeFound = hasVisitorTypeCol;
     let total = 0;
     let human = 0;
@@ -92,6 +102,8 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
       if (ev.userName || ev.userId) nameFound = true;
       if (ev.city) cityFound = true;
       if (ev.device) deviceFound = true;
+      if (ev.button) buttonFound = true;
+      if (ev.position) positionFound = true;
       if (ev.visitorType !== 'unknown' || ev.visitorTypeLabel) {
         visitorTypeFound = true;
       }
@@ -113,6 +125,8 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
       hasName: nameFound,
       hasCity: cityFound,
       hasDevice: deviceFound,
+      hasButton: buttonFound,
+      hasPosition: positionFound,
       hasVisitorType: visitorTypeFound,
       totalClicks: total,
       humanClicks: human,
@@ -121,7 +135,7 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
       humanRowsCount: humanRows,
       botRowsCount: botRows,
     };
-  }, [events, hasVisitorTypeCol]);
+  }, [events, hasVisitorTypeCol, hasButtonCol, hasPositionCol]);
 
   const humanSharePct =
     totalClicks > 0 ? Math.round((humanClicks / totalClicks) * 100) : 0;
@@ -178,6 +192,14 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
         cmp = a.site.localeCompare(b.site, 'pt-BR', { sensitivity: 'base' });
       } else if (sortField === 'page') {
         cmp = a.page.localeCompare(b.page, 'pt-BR', { sensitivity: 'base' });
+      } else if (sortField === 'button') {
+        cmp = (a.button ?? '').localeCompare(b.button ?? '', 'pt-BR', {
+          sensitivity: 'base',
+        });
+      } else if (sortField === 'position') {
+        cmp = (a.position ?? '').localeCompare(b.position ?? '', 'pt-BR', {
+          sensitivity: 'base',
+        });
       } else {
         cmp = a.clicks - b.clicks;
       }
@@ -216,7 +238,16 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
     observer.observe(container);
     observer.observe(table);
     return () => observer.disconnect();
-  }, [measureOverflow, pagedEvents, hasName, hasCity, hasDevice, hasVisitorType]);
+  }, [
+    measureOverflow,
+    pagedEvents,
+    hasName,
+    hasCity,
+    hasDevice,
+    hasButton,
+    hasPosition,
+    hasVisitorType,
+  ]);
 
   const handleTopScroll = () => {
     if (syncingSourceRef.current === 'table') {
@@ -528,6 +559,30 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
                       {renderSortIcon('page')}
                     </button>
                   </th>
+                  {hasButton && (
+                    <th className="py-3.5 px-5 whitespace-nowrap bg-[#FAF4EA]">
+                      <button
+                        type="button"
+                        onClick={() => handleSort('button')}
+                        className="inline-flex items-center gap-1 cursor-pointer hover:text-[#2C221E]"
+                      >
+                        <span>Botão</span>
+                        {renderSortIcon('button')}
+                      </button>
+                    </th>
+                  )}
+                  {hasPosition && (
+                    <th className="py-3.5 px-5 whitespace-nowrap bg-[#FAF4EA]">
+                      <button
+                        type="button"
+                        onClick={() => handleSort('position')}
+                        className="inline-flex items-center gap-1 cursor-pointer hover:text-[#2C221E]"
+                      >
+                        <span>Posição</span>
+                        {renderSortIcon('position')}
+                      </button>
+                    </th>
+                  )}
                   <th className="py-3.5 px-5 text-right whitespace-nowrap bg-[#FAF4EA]">
                     <button
                       type="button"
@@ -617,6 +672,30 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
                       >
                         {ev.page}
                       </td>
+                      {hasButton && (
+                        <td
+                          className="py-3.5 px-5 text-[#2C221E] font-medium max-w-[200px] truncate"
+                          title={ev.button ?? ''}
+                        >
+                          {ev.button ? (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#EFE6D8] text-[#3D3028] font-semibold text-[11px]">
+                              {ev.button}
+                            </span>
+                          ) : (
+                            <span className="text-[#C7B8A6]">—</span>
+                          )}
+                        </td>
+                      )}
+                      {hasPosition && (
+                        <td
+                          className="py-3.5 px-5 text-[#4A3B31] max-w-[160px] truncate"
+                          title={ev.position ?? ''}
+                        >
+                          {ev.position ?? (
+                            <span className="text-[#C7B8A6]">—</span>
+                          )}
+                        </td>
+                      )}
                       <td className="py-3.5 px-5 text-right font-mono tabular-nums font-extrabold text-[#2C221E] whitespace-nowrap">
                         {ev.clicks.toLocaleString('pt-BR')}
                       </td>

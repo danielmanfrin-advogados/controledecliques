@@ -41,7 +41,7 @@ export const RawSheetTable: React.FC<RawSheetTableProps> = ({
   const [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('all');
   const [page, setPage] = useState(1);
   const [showAll, setShowAll] = useState(false);
-  const [newestFirst, setNewestFirst] = useState(false);
+  const [newestFirst, setNewestFirst] = useState(true);
   const [tableScrollWidth, setTableScrollWidth] = useState(0);
   const [hasHorizontalOverflow, setHasHorizontalOverflow] = useState(false);
 

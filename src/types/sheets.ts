@@ -69,6 +69,8 @@ export type PeriodPreset = 'day' | 'week' | 'month' | 'year' | 'all' | 'custom';
 export interface ClickColumnMapping {
   siteCol: string | null;
   pageCol: string | null;
+  buttonCol?: string | null;
+  positionCol?: string | null;
   dateCol: string | null;
   timeCol: string | null;
   clicksCol: string | null; // null means 1 row = 1 click
@@ -86,6 +88,8 @@ export interface ClickEventRecord {
   rowIndex: number;
   site: string;
   page: string;
+  button: string | null;
+  position: string | null;
   isoDate: string | null;
   dateFormatted: string;
   timeFormatted: string;
