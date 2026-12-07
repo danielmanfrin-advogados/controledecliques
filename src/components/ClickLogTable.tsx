@@ -55,7 +55,7 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
 }) => {
   const [sortField, setSortField] = useState<SortField>('date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
-  const [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('all');
+  const [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('human');
   const [page, setPage] = useState(1);
   const [tableScrollWidth, setTableScrollWidth] = useState(0);
   const [hasHorizontalOverflow, setHasHorizontalOverflow] = useState(false);
@@ -141,6 +141,9 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
     totalClicks > 0 ? Math.round((humanClicks / totalClicks) * 100) : 0;
 
   const filteredEvents = useMemo(() => {
+    if (!hasVisitorType) {
+      return events;
+    }
     if (trafficFilter === 'human') {
       return events.filter((ev) => ev.visitorType === 'human');
     }
@@ -148,7 +151,7 @@ export const ClickLogTable: React.FC<ClickLogTableProps> = ({
       return events.filter((ev) => ev.visitorType === 'bot');
     }
     return events;
-  }, [events, trafficFilter]);
+  }, [events, trafficFilter, hasVisitorType]);
 
   const sortedEvents = useMemo(() => {
     const copy = [...filteredEvents];
